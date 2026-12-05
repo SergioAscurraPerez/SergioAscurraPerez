@@ -172,7 +172,7 @@ def render_header(t: dict) -> str:
     phrases = [
         "Construyo sistemas de IA con datos reales, trazabilidad y control humano.",
         "Trading algoritmico, triaje AML multiagente y LLM autoalojados.",
-        "Buscando mi primera experiencia profesional en IA aplicada.",
+        "Prefiero descartar una ventaja falsa a publicar un backtest bonito.",
     ]
     tickers = [
         ("PYTHON", "+3.11"), ("LIGHTGBM", "+1.02"), ("SKLEARN", "+0.87"), ("DJANGO", "+0.42"),
@@ -511,26 +511,25 @@ def render_ticket(t: dict) -> str:
     css = [
         ".row{opacity:0;animation:print .3s ease-out forwards}",
         "@keyframes print{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}",
-        ".live{animation:live 1.4s ease-in-out infinite} @keyframes live{50%{opacity:.2}}",
     ]
     left = [
         ("activo", "SRGO  ·  Sergio Sebastian Ascurra Perez", ""),
-        ("operacion", "COMPRA  ·  primera experiencia profesional", "up"),
-        ("perfil", "practica, trainee o junior en IA aplicada", ""),
+        ("operacion", "COMPRA  ·  experiencia profesional", ""),
+        ("estado", "ejecutada  ·  posicion en cartera", "up"),
         ("mercado", "ML aplicado  ·  agentes  ·  desarrollo de software", ""),
     ]
     right = [
-        ("validez", "GTC  ·  vigente hasta cancelar", ""),
-        ("disponibilidad", "inmediata", "up"),
-        ("ubicacion", "Lima, PE  ·  remoto o hibrido", ""),
+        ("ubicacion", "Lima, PE", ""),
+        ("canal", "abierto a conversar", "up"),
+        ("temas", "ideas, proyectos y colaboraciones", ""),
         ("condicion", "datos reales, trazabilidad y control humano", ""),
     ]
     out = []
     out.append(f'<rect x="1" y="1" width="{W-2}" height="30" fill="{t["frame"]}" opacity="0.55"/>')
     out.append(mono_text(18, 21, "TICKET DE ORDEN", 13, "ink", weight=700))
     out.append(mono_text(160, 21, "#SRGO-2026-001", 12, "dim"))
-    out.append(f'<circle class="live" cx="{W-96}" cy="16" r="4" fill="{t["up"]}"/>')
-    out.append(mono_text(W - 18, 21, "ABIERTA", 12, "up", anchor="end", weight=700))
+    out.append(f'<circle cx="{W-110}" cy="16" r="4" fill="{t["up"]}"/>')
+    out.append(mono_text(W - 18, 21, "EJECUTADA", 12, "up", anchor="end", weight=700))
     for col, x in ((left, 30), (right, 480)):
         for i, (k, v, cls) in enumerate(col):
             y = 62 + i * 30
@@ -543,10 +542,10 @@ def render_ticket(t: dict) -> str:
     y = H - 42
     out.append(f'<line x1="14" y1="{y}" x2="{W-14}" y2="{y}" stroke="{t["frame"]}" stroke-dasharray="2 5"/>')
     out.append(f'<g class="row" style="animation-delay:1.1s">'
-               + mono_text(30, y + 26, "ejecutar la orden:", 11, "dim")
-               + mono_text(174, y + 26, "F1 LinkedIn", 11, "ink", weight=700)
-               + mono_text(270, y + 26, "F2 Email", 11, "ink", weight=700)
-               + mono_text(W - 30, y + 26, "sin comision  ·  respuesta en menos de 24 h", 10, "mute", anchor="end")
+               + mono_text(30, y + 26, "abrir canal:", 11, "dim")
+               + mono_text(126, y + 26, "F1 LinkedIn", 11, "ink", weight=700)
+               + mono_text(222, y + 26, "F2 Email", 11, "ink", weight=700)
+               + mono_text(W - 30, y + 26, "sin ordenes pendientes  ·  canal abierto", 10, "mute", anchor="end")
                + "</g>")
     return head(W, H, t, "\n".join(css)) + "".join(out) + "</svg>\n"
 

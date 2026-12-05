@@ -6,7 +6,7 @@ text{fill:#1E1B16}
 .tape{animation:tape 42s linear infinite} @keyframes tape{to{transform:translateX(-50%)}}
 .t0{animation:type0 36.0s steps(73) infinite;animation-delay:0.0s}@keyframes type0{0%{width:0}8.333%{width:657px}32.222%{width:657px}32.778%{width:0}100%{width:0}}
 .t1{animation:type1 36.0s steps(63) infinite;animation-delay:12.0s}@keyframes type1{0%{width:0}8.333%{width:567px}32.222%{width:567px}32.778%{width:0}100%{width:0}}
-.t2{animation:type2 36.0s steps(59) infinite;animation-delay:24.0s}@keyframes type2{0%{width:0}8.333%{width:531px}32.222%{width:531px}32.778%{width:0}100%{width:0}}
+.t2{animation:type2 36.0s steps(67) infinite;animation-delay:24.0s}@keyframes type2{0%{width:0}8.333%{width:603px}32.222%{width:603px}32.778%{width:0}100%{width:0}}
 @media (prefers-reduced-motion: reduce){*{animation:none !important}}
 </style>
 <rect width="900" height="236" rx="6" fill="#F3F1EB"/>
@@ -19,7 +19,7 @@ text{fill:#1E1B16}
 <text x="30.0" y="160.0" font-size="15" text-anchor="start" font-weight="700" class="ink" textLength="9.0" lengthAdjust="spacingAndGlyphs" >&gt;</text>
 <rect class="blink" x="46" y="148" width="9" height="15" fill="#9A5B00"/><defs><clipPath id="c0"><rect class="t0" x="62" y="144" width="0" height="22"/></clipPath><clipPath id="c1"><rect class="t1" x="62" y="144" width="0" height="22"/></clipPath><clipPath id="c2"><rect class="t2" x="62" y="144" width="0" height="22"/></clipPath></defs><g clip-path="url(#c0)"><text x="62.0" y="160.0" font-size="15" text-anchor="start" textLength="657.0" lengthAdjust="spacingAndGlyphs" >Construyo sistemas de IA con datos reales, trazabilidad y control humano.</text>
 </g><g clip-path="url(#c1)"><text x="62.0" y="160.0" font-size="15" text-anchor="start" textLength="567.0" lengthAdjust="spacingAndGlyphs" >Trading algoritmico, triaje AML multiagente y LLM autoalojados.</text>
-</g><g clip-path="url(#c2)"><text x="62.0" y="160.0" font-size="15" text-anchor="start" textLength="531.0" lengthAdjust="spacingAndGlyphs" >Buscando mi primera experiencia profesional en IA aplicada.</text>
+</g><g clip-path="url(#c2)"><text x="62.0" y="160.0" font-size="15" text-anchor="start" textLength="603.0" lengthAdjust="spacingAndGlyphs" >Prefiero descartar una ventaja falsa a publicar un backtest bonito.</text>
 </g><rect x="30" y="176" width="87" height="20" rx="3" fill="#9A5B00"/><text x="37.0" y="190.0" font-size="11" text-anchor="start" font-weight="700" textLength="72.6" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF">1.er puesto</text>
 <text x="124.6" y="190.0" font-size="11" text-anchor="start" class="dim" textLength="171.6" lengthAdjust="spacingAndGlyphs" >Hack AI Agents Impact 2026</text>
 <rect x="318" y="176" width="126" height="20" rx="3" fill="#9A5B00"/><text x="325.2" y="190.0" font-size="11" text-anchor="start" font-weight="700" textLength="112.2" lengthAdjust="spacingAndGlyphs" fill="#FFFFFF">MIT Open Learning</text>

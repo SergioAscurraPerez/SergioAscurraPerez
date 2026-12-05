@@ -57,12 +57,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/ticket-dark.svg">
-  <img alt="Ticket de orden abierta: busco mi primera experiencia profesional en IA aplicada, como práctica, trainee o junior. Disponibilidad inmediata en Lima, Perú, remoto o híbrido." src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/ticket-light.svg" width="100%">
+  <img alt="Ticket de orden ejecutada: posición en cartera y sin órdenes pendientes. Canal abierto para conversar sobre ideas, proyectos y colaboraciones. Lima, Perú." src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/ticket-light.svg" width="100%">
 </picture>
 
 <p>
-<a href="https://www.linkedin.com/in/sergio-ascurra-perez-14002440b/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/key-linkedin-dark.svg"><img alt="F1: LinkedIn" src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/key-linkedin-light.svg" width="440"></picture></a>&nbsp;
-<a href="mailto:sergioascurra.27102005@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/key-email-dark.svg"><img alt="F2: Email" src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/key-email-light.svg" width="440"></picture></a>
+<a href="https://www.linkedin.com/in/sergio-ascurra-perez-14002440b/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/key-linkedin-dark.svg"><img alt="F1: LinkedIn" src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/key-linkedin-light.svg" width="49%"></picture></a>
+<a href="mailto:sergioascurra.27102005@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/key-email-dark.svg"><img alt="F2: Email" src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/key-email-light.svg" width="49%"></picture></a>
 </p>
 
 <br>
