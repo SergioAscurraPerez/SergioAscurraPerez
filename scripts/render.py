@@ -47,11 +47,13 @@ THEMES = {
         bg="#000000", frame="#1C1C1C", grid="#161616",
         ink="#FFB000", dim="#8A6100", mute="#5C4100", text="#E8E2D0",
         up="#2BD576", down="#FF4D4D", ema="#6FB7FF", tag="#FFB000", tagtext="#000000",
+        clawd="#D97757", clawd_eye="#000000",
     ),
     "light": dict(
         bg="#F3F1EB", frame="#CFC9B9", grid="#E3DFD2",
         ink="#9A5B00", dim="#B08A4A", mute="#A8946A", text="#1E1B16",
         up="#118A4A", down="#C8322B", ema="#2559B8", tag="#9A5B00", tagtext="#FFFFFF",
+        clawd="#C15F3C", clawd_eye="#1E1B16",
     ),
 }
 
@@ -333,7 +335,7 @@ def render_chart(t: dict, s: dict) -> str:
     pts = " ".join(f"{L + i*slot + slot/2:.1f},{Y(v):.1f}" for i, v in enumerate(s["ema"]))
     out.append(f'<polyline class="ema" pathLength="1" points="{pts}" fill="none" stroke="{t["ema"]}" '
                f'stroke-width="1.6" stroke-linejoin="round"/>')
-    out.append(mono_text(L, TOP + 2, "— ritmo (media de 4 semanas)", 10, extra=f'fill="{t["ema"]}"'))
+    out.append(mono_text(L, TOP + 2, "— ritmo (media de 4 semanas)", 10, extra=f'style="fill:{t["ema"]}"'))
     # etiqueta de ultimo precio
     yl = Y(last["close"])
     out.append(f'<g class="late"><line x1="{L}" y1="{yl:.1f}" x2="{W-R}" y2="{yl:.1f}" stroke="{t["tag"]}" '
@@ -341,6 +343,15 @@ def render_chart(t: dict, s: dict) -> str:
                f'<rect class="pulse" x="{W-R+4}" y="{yl-9:.1f}" width="{R-10}" height="18" rx="2" fill="{t["tag"]}"/>'
                + mono_text(W - R + 4 + (R - 10) / 2, yl + 4, fmt(last["close"]), 11, anchor="middle", weight=700,
                            extra=f'fill="{t["tagtext"]}"') + "</g>")
+    # Clawd recorre el ritmo, analiza la ultima vela y propone; la decision la toma una persona
+    cw_css, cw_svg = render_clawd(
+        t, [(L + i * slot + slot / 2, Y(v)) for i, v in enumerate(s["ema"])],
+        seat=(W - R + 4 + (R - 10) / 2, yl - 9),          # encima de la etiqueta del precio
+        col_x=L + (n - 1) * slot, col_w=slot, y_hi=Y(last["high"]), y_lo=Y(last["low"]),
+        close=last["close"], ema=ema_now, gap=gap, top=TOP, bot=BOT, width=W,
+    )
+    css.append(cw_css)
+    out.append(cw_svg)
     # fila de estadisticas
     bw_ = s["best_week"]
     stats = [
@@ -359,6 +370,158 @@ def render_chart(t: dict, s: dict) -> str:
         out.append(mono_text(x, H - 14, v, 11, "ink", weight=700))
         x += len(v) * 6.6 + 20
     return head(W, H, t, "\n".join(css)) + "".join(out) + "</svg>\n"
+
+
+# ----------------------------------------------------------------------------- Clawd
+# Clawd es la mascota de Claude (Anthropic). Pixel art sacado del logo de bloques de Claude Code
+#   " ▐▛███▜▌" / "▝▜█████▛▘" / "  ▘▘ ▝▝"
+# cada caracter son 2x2 cuadrantes, asi que queda en 18 x 5 "pixeles" el doble de altos que de anchos.
+CLAWD_BODY = [
+    "...############...",
+    "...############...",
+    ".################.",
+    "...############...",
+]
+CLAWD_EYES = [(5, 1), (12, 1)]                       # (columna, fila)
+CLAWD_LEGS = ([4, 6, 11, 13], [5, 7, 10, 12])         # dos poses para caminar
+CW_T, CW_DELAY = 16.0, 3.4                            # ciclo y espera hasta que el grafico termina de dibujarse
+CW_PW, CW_PH = 2.2, 4.4                               # tamaño de cada pixel
+
+
+def clawd_sprite(t: dict, pw: float = CW_PW, ph: float = CW_PH) -> str:
+    """Sprite con el origen en el centro de los pies."""
+    ox, oy = -9 * pw, -5 * ph
+    body = []
+    for r, row in enumerate(CLAWD_BODY):
+        c = 0
+        while c < len(row):
+            if row[c] != "#":
+                c += 1
+                continue
+            e = c
+            while e < len(row) and row[e] == "#":
+                e += 1
+            body.append(f'<rect x="{ox + c*pw:.1f}" y="{oy + r*ph:.1f}" width="{(e-c)*pw:.1f}" height="{ph:.1f}"/>')
+            c = e
+    out = [f'<g fill="{t["clawd"]}">' + "".join(body) + "</g>"]
+    for c, r in CLAWD_EYES:
+        out.append(f'<rect class="cw-eye" x="{ox + c*pw:.1f}" y="{oy + r*ph:.1f}" width="{pw:.1f}" '
+                   f'height="{ph:.1f}" fill="{t["clawd_eye"]}"/>')
+    for k, cols in enumerate(CLAWD_LEGS):
+        legs = "".join(f'<rect x="{ox + c*pw:.1f}" y="{oy + 4*ph:.1f}" width="{pw:.1f}" height="{ph:.1f}"/>'
+                       for c in cols)
+        hidden = "" if k == 0 else ' opacity="0"'
+        out.append(f'<g class="cw-leg{k}" fill="{t["clawd"]}"{hidden}>{legs}</g>')
+    return f'<g shape-rendering="crispEdges">{"".join(out)}</g>'
+
+
+def render_clawd(t, pts, seat, col_x, col_w, y_hi, y_lo, close, ema, gap, top, bot, width) -> tuple[str, str]:
+    """Devuelve (css, svg). Ciclo: aparece, camina por el ritmo, salta a la etiqueta del precio, escanea
+    la ultima vela, propone y una persona aprueba. Sin animacion (prefers-reduced-motion) queda la
+    escena final quieta: Clawd sentado en el precio con la propuesta aprobada."""
+    W0, W1, SCAN, BUB, STAMP, HOP, HOLD, GONE = 4, 50, 56, 58, 68, 69, 90, 95
+    anim = lambda name, timing="linear": f"animation:{name} {CW_T}s {timing} {CW_DELAY}s infinite both"
+    sh = 5 * CW_PH                                     # alto del sprite
+    lx, ly = pts[-1]
+    ex, ey = seat
+    # recorrido: la linea del ritmo y un salto en arco hasta la etiqueta del precio
+    route = list(pts) + [((lx + ex) / 2, min(ly, ey) - 22), (ex, ey)]
+
+    # caminar a velocidad constante: cada vertice en proporcion a la distancia recorrida
+    acc = [0.0]
+    for (x0, y0), (x1, y1) in zip(route, route[1:]):
+        acc.append(acc[-1] + ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5)
+    walk = [f"0%{{transform:translate({route[0][0]:.1f}px,{route[0][1]:.1f}px)}}"]
+    for (x, y), d in zip(route, acc):
+        walk.append(f"{W0 + (W1 - W0) * d / (acc[-1] or 1):.2f}%{{transform:translate({x:.1f}px,{y:.1f}px)}}")
+    walk.append(f"100%{{transform:translate({ex:.1f}px,{ey:.1f}px)}}")
+
+    # patas: alternan cada 0.28 s mientras camina
+    step = 0.28 / CW_T * 100
+    legs = {0: [], 1: []}
+    k, p = 0, float(W0)
+    while p < W1:
+        legs[0].append(f"{p:.2f}%{{opacity:{1 - k % 2}}}")
+        legs[1].append(f"{p:.2f}%{{opacity:{k % 2}}}")
+        k, p = k + 1, p + step
+    legs[0].append(f"{W1}%,100%{{opacity:1}}")
+    legs[1].append(f"{W1}%,100%{{opacity:0}}")
+
+    # globo: la propuesta sale de los datos del dia; la ultima fila es la decision humana
+    if gap <= -10:
+        prop = "retomar el ritmo"
+    elif gap >= 10:
+        prop = "consolidar la subida"
+    else:
+        prop = "mantener el ritmo"
+    lines = [("clawd  ·  analisis", 9, f'style="fill:{t["clawd"]}"', 700),
+             (f"semana {fmt(close)}  ·  ritmo {fmt(ema)}  ({gap:+.0f}%)", 11, "", None),
+             (f"propuesta: {prop}", 11, 'class="ink"', 700)]
+    dec = "decision humana:"
+    sw, sht = 128, 22                                   # sello
+    bw = max(max(len(x) * size * 0.6 for x, size, _, _ in lines), len(dec) * 6 + 10 + sw) + 24
+    bh = 88
+    bx = min(width - 10, ex + 24) - bw
+    above = ey - sh - 12 - bh >= top + 4
+    by = ey - sh - 12 - bh if above else min(ey + 12, bot - bh)
+    tail_y0, tail_y1 = (by + bh, by + bh + 8) if above else (by, by - 8)
+    tx = min(max(ex, bx + 12), bx + bw - 12)
+    bubble = [
+        f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw:.1f}" height="{bh}" rx="4" fill="{t["bg"]}" '
+        f'stroke="{t["clawd"]}" stroke-opacity="0.8"/>',
+        f'<path d="M{tx-5:.1f},{tail_y0:.1f} L{tx:.1f},{tail_y1:.1f} L{tx+5:.1f},{tail_y0:.1f}" '
+        f'fill="{t["bg"]}" stroke="{t["clawd"]}" stroke-opacity="0.8"/>',
+        f'<line x1="{tx-4:.1f}" y1="{tail_y0:.1f}" x2="{tx+4:.1f}" y2="{tail_y0:.1f}" stroke="{t["bg"]}" stroke-width="2"/>',
+    ]
+    for i, (txt, size, attr, weight) in enumerate(lines):
+        bubble.append(mono_text(bx + 12, by + 17 + i * 16, txt, size, weight=weight, extra=attr))
+    bubble.append(f'<line x1="{bx+12:.1f}" y1="{by+58:.1f}" x2="{bx+bw-12:.1f}" y2="{by+58:.1f}" '
+                  f'stroke="{t["clawd"]}" stroke-opacity="0.35" stroke-dasharray="2 4"/>')
+    bubble.append(mono_text(bx + 12, by + 76, dec, 10, "dim"))
+    sx, sy = bx + 12 + len(dec) * 6 + 10, by + 62
+    bubble.append(f'<g class="cw-pend">{mono_text(sx + 8, sy + 15, "pendiente...", 10, "mute")}</g>')
+
+    # sello de aprobacion: cae sobre la fila de la decision
+    stamp = (f'<rect x="{sx:.1f}" y="{sy:.1f}" width="{sw}" height="{sht}" rx="3" fill="{t["bg"]}" '
+             f'stroke="{t["up"]}" stroke-width="2"/>'
+             f'<path d="M{sx+10:.1f},{sy+11:.1f} l4,4 l8,-9" fill="none" stroke="{t["up"]}" stroke-width="2.2" '
+             f'stroke-linecap="round" stroke-linejoin="round"/>'
+             + mono_text(sx + 28, sy + 15, "APROBADO · SRGO", 10, "up", weight=700))
+
+    css = "\n".join([
+        f".cw-fade{{{anim('cw-fade')}}}",
+        f"@keyframes cw-fade{{0%{{opacity:0}}{W0}%,{HOLD}%{{opacity:1}}{GONE}%,100%{{opacity:0}}}}",
+        f".cw-walk{{{anim('cw-walk')}}}",
+        f"@keyframes cw-walk{{{''.join(walk)}}}",
+        f".cw-leg0{{{anim('cw-leg0', 'step-end')}}} @keyframes cw-leg0{{{''.join(legs[0])}}}",
+        f".cw-leg1{{{anim('cw-leg1', 'step-end')}}} @keyframes cw-leg1{{{''.join(legs[1])}}}",
+        f".cw-hop{{{anim('cw-hop', 'ease-out')}}}",
+        f"@keyframes cw-hop{{0%,{HOP}%{{transform:none}}{HOP+1.2}%{{transform:translateY(-9px)}}"
+        f"{HOP+2.4}%{{transform:none}}{HOP+3.4}%{{transform:translateY(-4px)}}{HOP+4.2}%,100%{{transform:none}}}}",
+        f".cw-eye{{transform-box:fill-box;transform-origin:center;{anim('cw-blink')}}}",
+        f"@keyframes cw-blink{{0%,51.5%,52.9%,80%,81.4%,100%{{transform:none}}52.2%,80.7%{{transform:scaleY(.15)}}}}",
+        f".cw-scan{{{anim('cw-scan', 'ease-in-out')}}}",
+        f"@keyframes cw-scan{{0%,{W1}%{{opacity:0;transform:translateY({y_hi - 6:.1f}px)}}"
+        f"{W1+0.6}%{{opacity:1;transform:translateY({y_hi - 6:.1f}px)}}"
+        f"{SCAN-0.6}%{{opacity:1;transform:translateY({y_lo + 4:.1f}px)}}"
+        f"{SCAN}%,100%{{opacity:0;transform:translateY({y_lo + 4:.1f}px)}}}}",
+        f".cw-bubble{{{anim('cw-bubble', 'ease-out')}}}",
+        f"@keyframes cw-bubble{{0%,{SCAN}%{{opacity:0;transform:translateY(4px)}}{BUB}%,{HOLD}%{{opacity:1;transform:none}}"
+        f"{GONE}%,100%{{opacity:0;transform:none}}}}",
+        f".cw-pend{{{anim('cw-pend', 'step-end')}}}",
+        f"@keyframes cw-pend{{0%{{opacity:1}}61%{{opacity:.3}}63%{{opacity:1}}65%{{opacity:.3}}"
+        f"{STAMP - 1}%,100%{{opacity:1}}}}",
+        f".cw-stamp{{transform-box:fill-box;transform-origin:center;transform:rotate(-4deg);{anim('cw-stamp', 'ease-in')}}}",
+        f"@keyframes cw-stamp{{0%,{STAMP-2}%{{opacity:0;transform:rotate(-4deg) scale(1.8)}}"
+        f"{STAMP}%,{HOLD}%{{opacity:1;transform:rotate(-4deg) scale(1)}}{GONE}%,100%{{opacity:0;transform:rotate(-4deg)}}}}",
+    ])
+    svg = (
+        f'<rect class="cw-scan" x="{col_x:.1f}" y="0" width="{col_w:.1f}" height="2" fill="{t["clawd"]}" opacity="0"/>'
+        f'<g class="cw-fade"><g class="cw-walk" style="transform:translate({ex:.1f}px,{ey:.1f}px)">'
+        f'<g class="cw-hop">{clawd_sprite(t)}</g></g></g>'
+        f'<g class="cw-bubble">{"".join(bubble)}<g class="cw-stamp">{stamp}</g></g>'
+    )
+    return css, svg
 
 
 def render_langs(t: dict, langs: list[tuple[str, int]], user: dict) -> str:

@@ -5,10 +5,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/chart-dark.svg">
-  <img alt="Gráfico de velas japonesas con mi actividad real en GitHub durante las últimas 52 semanas, actualizado cada día." src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/chart-light.svg" width="100%">
+  <img alt="Gráfico de velas japonesas con mi actividad real en GitHub durante las últimas 52 semanas, actualizado cada día. Clawd, la mascota de Claude, recorre la línea de ritmo, analiza la última semana y propone una acción que yo apruebo." src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/chart-light.svg" width="100%">
 </picture>
 
-<sub>Las velas no son decoración: cada una es una semana real de mi actividad en GitHub. El índice SRGO cuenta las contribuciones de los últimos 7 días; una vela verde cierra la semana por encima de donde la abrió. Un <a href="scripts/render.py">script sin dependencias</a> consulta la API de GitHub y redibuja los tres paneles cada madrugada mediante GitHub Actions.</sub>
+<sub>Las velas no son decoración: cada una es una semana real de mi actividad en GitHub. El índice SRGO cuenta las contribuciones de los últimos 7 días; una vela verde cierra la semana por encima de donde la abrió. Clawd, la mascota de Claude (Anthropic), lee el ritmo y propone; la decisión la tomo yo. Un <a href="scripts/render.py">script sin dependencias</a> consulta la API de GitHub y redibuja los tres paneles cada madrugada mediante GitHub Actions.</sub>
 
 <br>
 
