@@ -267,8 +267,17 @@ def render_chart(t: dict, s: dict) -> str:
     ]
     last, prev = cs[-1], cs[-2]
     chg = last["close"] - prev["close"]
-    pct = (chg / prev["close"] * 100) if prev["close"] else (100.0 if chg else 0.0)
     arrow, cls = ("▲", "up") if chg >= 0 else ("▼", "down")
+    # La semana anterior sola engaña tras una caida (19 -> 46 es +142% y aun asi la tendencia baja):
+    # se acompaña de la distancia a la EMA, que es lo que dibuja la linea azul.
+    ema_now = s["ema"][-1]
+    gap = (last["close"] - ema_now) / ema_now * 100 if ema_now else 0.0
+    if abs(gap) < 0.5:
+        ema_txt, ema_cls = "=  en la EMA 4", "dim"
+    elif gap > 0:
+        ema_txt, ema_cls = f"▲ {gap:.0f}% sobre la EMA 4", "up"
+    else:
+        ema_txt, ema_cls = f"▼ {-gap:.0f}% bajo la EMA 4", "down"
     out = []
     out.append(f'<rect x="1" y="1" width="{W-2}" height="30" fill="{t["frame"]}" opacity="0.55"/>')
     out.append(mono_text(18, 21, "SRGO/GH", 13, "ink", weight=700))
@@ -277,7 +286,11 @@ def render_chart(t: dict, s: dict) -> str:
     # precio actual
     out.append(mono_text(L, 48, f"{fmt(last['close'])}", 26, "ink", weight=700))
     px = L + len(fmt(last["close"])) * 26 * 0.6 + 10
-    out.append(mono_text(px, 48, f"{arrow} {chg:+d}  ({pct:+.1f}%) vs semana anterior", 12, cls))
+    wk_txt = f"{arrow} {chg:+d} vs semana anterior"
+    out.append(mono_text(px, 48, wk_txt, 12, cls))
+    px += len(wk_txt) * 12 * 0.6
+    out.append(mono_text(px + 10, 48, "·", 12, "mute"))
+    out.append(mono_text(px + 28, 48, ema_txt, 12, ema_cls))
     out.append(mono_text(W - R - 6, 48, "SRGO = contribuciones en los ultimos 7 dias", 11, "mute", anchor="end"))
     # rejilla y eje Y
     steps = 4
