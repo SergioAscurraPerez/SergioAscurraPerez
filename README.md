@@ -4,6 +4,13 @@
 </picture>
 
 <picture>
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/escritorio-dark-quieto.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/escritorio-light-quieto.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/escritorio-dark.webp">
+  <img alt="Escena 3D renderizada en Blender: Clawd, la mascota de Claude, como figura de vinilo sobre un escritorio junto a un monitor CRT que muestra la terminal SRGO. Mira la pantalla, se gira hacia la cámara, parpadea y da un salto." src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/escritorio-light.webp" width="100%">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/chart-dark.svg">
   <img alt="Gráfico de velas japonesas con mi actividad real en GitHub durante las últimas 52 semanas, actualizado cada día. Clawd, la mascota de Claude, recorre la línea de ritmo, analiza la última semana y propone una acción que yo apruebo." src="https://raw.githubusercontent.com/SergioAscurraPerez/SergioAscurraPerez/main/assets/chart-light.svg" width="100%">
 </picture>
