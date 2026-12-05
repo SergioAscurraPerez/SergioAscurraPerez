@@ -269,15 +269,15 @@ def render_chart(t: dict, s: dict) -> str:
     chg = last["close"] - prev["close"]
     arrow, cls = ("▲", "up") if chg >= 0 else ("▼", "down")
     # La semana anterior sola engaña tras una caida (19 -> 46 es +142% y aun asi la tendencia baja):
-    # se acompaña de la distancia a la EMA, que es lo que dibuja la linea azul.
+    # se acompaña de la distancia al ritmo (EMA de 4 semanas), que es lo que dibuja la linea azul.
     ema_now = s["ema"][-1]
     gap = (last["close"] - ema_now) / ema_now * 100 if ema_now else 0.0
     if abs(gap) < 0.5:
-        ema_txt, ema_cls = "=  en la EMA 4", "dim"
+        ema_txt, ema_cls = "=  en el ritmo", "dim"
     elif gap > 0:
-        ema_txt, ema_cls = f"▲ {gap:.0f}% sobre la EMA 4", "up"
+        ema_txt, ema_cls = f"▲ {gap:.0f}% sobre el ritmo", "up"
     else:
-        ema_txt, ema_cls = f"▼ {-gap:.0f}% bajo la EMA 4", "down"
+        ema_txt, ema_cls = f"▼ {-gap:.0f}% bajo el ritmo", "down"
     out = []
     out.append(f'<rect x="1" y="1" width="{W-2}" height="30" fill="{t["frame"]}" opacity="0.55"/>')
     out.append(mono_text(18, 21, "SRGO/GH", 13, "ink", weight=700))
@@ -333,7 +333,7 @@ def render_chart(t: dict, s: dict) -> str:
     pts = " ".join(f"{L + i*slot + slot/2:.1f},{Y(v):.1f}" for i, v in enumerate(s["ema"]))
     out.append(f'<polyline class="ema" pathLength="1" points="{pts}" fill="none" stroke="{t["ema"]}" '
                f'stroke-width="1.6" stroke-linejoin="round"/>')
-    out.append(mono_text(L, TOP + 2, "— EMA 4 semanas", 10, extra=f'fill="{t["ema"]}"'))
+    out.append(mono_text(L, TOP + 2, "— ritmo (media de 4 semanas)", 10, extra=f'fill="{t["ema"]}"'))
     # etiqueta de ultimo precio
     yl = Y(last["close"])
     out.append(f'<g class="late"><line x1="{L}" y1="{yl:.1f}" x2="{W-R}" y2="{yl:.1f}" stroke="{t["tag"]}" '
